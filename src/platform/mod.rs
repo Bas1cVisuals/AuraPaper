@@ -21,6 +21,7 @@ pub enum PauseReason {
     SessionLocked,
 }
 
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 #[derive(Debug, Clone, Copy)]
 pub enum PlatformEvent {
     OpenUi,
@@ -35,6 +36,7 @@ pub enum PlatformEvent {
     DisplayChanged,
 }
 
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 pub struct TrayStateSnapshot {
     pub paused: bool,
     pub muted: bool,

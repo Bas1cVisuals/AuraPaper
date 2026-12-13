@@ -341,15 +341,11 @@ fn main() {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                #[cfg(target_os = "windows")]
-                {
-                    ui_window = None;
-                    trim_memory();
-                }
+                ui_window = None;
+                trim_memory();
                 #[cfg(not(target_os = "windows"))]
                 {
-                    // On Linux without a tray backend, closing the window exits cleanly.
-                    ui_window = None;
+                    // On Linux/macOS without a tray backend, closing the window exits cleanly.
                     state.borrow_mut().players.clear();
                     *control_flow = ControlFlow::Exit;
                 }
