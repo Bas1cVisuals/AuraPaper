@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aura Paper</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div class="drop-box">
+        <div class="drop-icon">+</div>
+        <div class="drop-title">Drop to add wallpaper</div>
+        <div class="drop-sub">MP4, WebM, MKV, MOV, PNG, JPG, WebP</div>
+      </div>
+    </div>
+
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-crest" width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="url(#ap-bg)" stroke="#C9A646" stroke-width="1.2"/>
+            <path d="M16 7.5L9.5 23.5" stroke="#F9F4ED" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16 7.5L22.5 23.5" stroke="#C9A646" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12.2 18.8H19.8" stroke="#C9A646" stroke-width="1.8" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="ap-bg" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#000000"/>
+                <stop offset="1" stop-color="#0F3D2E"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="brand-lockup">
+            <span class="brand-name">AURA PAPER</span>
+            <span class="brand-sub">WALLPAPER ENGINE</span>
+          </div>
+          <span id="status-pill" class="status-pill">Idle</span>
+        </div>
+
+        <div class="filters" role="tablist">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="video">Live</button>
+          <button class="filter-btn" data-filter="static">Static</button>
+        </div>
+
+        <div class="actions">
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="Search"
+            autocomplete="off"
+          />
+          <button id="add-btn" class="btn-primary">+ Add</button>
+          <button id="theme-btn" class="btn-icon" title="Switch White / Black theme" aria-label="Switch theme">
+            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button id="settings-btn" class="btn-icon" title="Settings" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-card">
+            <svg class="empty-crest" width="48" height="48" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="url(#ap-hero)" stroke="#C9A646" stroke-width="1.1"/>
+              <path d="M16 7.5L9.5 23.5" stroke="#F9F4ED" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M16 7.5L22.5 23.5" stroke="#C9A646" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M12.2 18.8H19.8" stroke="#C9A646" stroke-width="1.7" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="ap-hero" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#000000"/>
+                  <stop offset="1" stop-color="#0F3D2E"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="empty-kicker">AURA PAPER ATELIER</div>
+            <h2>Motion &amp; Stillness for Windows</h2>
+            <p>Drop a live video or high-resolution still here, or browse your collection.</p>
+            <div class="empty-tags">
+              <span>Direct3D 11</span>
+              <span>Auto-Pause</span>
+              <span>Zero Bloat</span>
+            </div>
+            <p class="empty-formats">MP4 · WebM · MKV · MOV · PNG · JPG · WebP</p>
+            <button id="empty-add-btn" class="btn-primary">Choose Wallpaper</button>
+          </div>
+        </div>
+
+        <div id="grid" class="grid"></div>
+      </main>
+
+      <footer class="dock">
+        <div class="dock-left">
+          <div id="dock-thumb" class="dock-thumb"></div>
+          <div class="dock-meta">
+            <div id="dock-title" class="dock-title">No wallpaper active</div>
+            <div class="dock-sub-row">
+              <select id="monitor-select" class="select-compact" title="Target display"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-center">
+          <div class="segmented" title="Fit mode">
+            <button class="seg-btn" data-fit="fill">Fill</button>
+            <button class="seg-btn" data-fit="fit">Fit</button>
+            <button class="seg-btn" data-fit="stretch">Stretch</button>
+          </div>
+        </div>
+
+        <div class="dock-right">
+          <button id="play-pause-btn" class="btn-ghost" title="Pause / Resume">Pause</button>
+          <button id="mute-btn" class="btn-ghost" title="Toggle Mute">Muted</button>
+          <input
+            id="volume-slider"
+            class="slider"
+            type="range"
+            min="0"
+            max="100"
+            value="40"
+            title="Volume"
+          />
+          <button id="clear-btn" class="btn-ghost" title="Stop live wallpaper">Stop</button>
+        </div>
+      </footer>
+    </div>
+
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Settings</h3>
+          <button id="settings-close" class="btn-icon" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Appearance</div>
+              <div class="setting-desc">Switch between Obsidian Black and Warm Ivory</div>
+            </div>
+            <div class="segmented">
+              <button class="seg-btn theme-opt" data-theme-opt="dark">Obsidian</button>
+              <button class="seg-btn theme-opt" data-theme-opt="light">Ivory</button>
+            </div>
+          </div>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Launch on Windows startup</div>
+              <div class="setting-desc">Starts Aurapaper minimized in the system tray</div>
+            </div>
+            <input type="checkbox" id="opt-startup" class="toggle" />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Auto-pause on fullscreen apps</div>
+              <div class="setting-desc">Pauses video playback when a game or fullscreen app is active</div>
+            </div>
+            <input type="checkbox" id="opt-fullscreen" class="toggle" />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Auto-pause on battery</div>
+              <div class="setting-desc">Saves battery when unplugged or in Energy Saver</div>
+            </div>
+            <input type="checkbox" id="opt-battery" class="toggle" />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Eco frame cap (30 FPS)</div>
+              <div class="setting-desc">Halves desktop composition wakeups for ultra-low CPU &amp; battery use</div>
+            </div>
+            <input type="checkbox" id="opt-eco" class="toggle" />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Apply same wallpaper to all displays</div>
+              <div class="setting-desc">Turn off to assign wallpapers per monitor</div>
+            </div>
+            <input type="checkbox" id="opt-all-monitors" class="toggle" />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Start minimized to tray</div>
+              <div class="setting-desc">Keep this window closed on launch</div>
+            </div>
+            <input type="checkbox" id="opt-start-min" class="toggle" />
+          </label>
+
+          <div class="setting-note">
+            <strong>Aura Paper v0.1</strong> · Native Rust, Direct3D 11 &amp; Media Foundation. Closing this window releases UI memory while your wallpaper keeps running in the system tray.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
