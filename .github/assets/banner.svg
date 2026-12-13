@@ -1,0 +1,35 @@
+<svg width="960" height="240" viewBox="0 0 960 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="960" height="240" rx="20" fill="#000000"/>
+  <rect x="1" y="1" width="958" height="238" rx="19" stroke="#262626" stroke-width="2"/>
+  <defs>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 120) rotate(25) scale(460 220)">
+      <stop stop-color="#0F3D2E" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crestBg" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#000000"/>
+      <stop offset="1" stop-color="#0F3D2E"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="960" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C9A646" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#C9A646" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#C9A646" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="240" rx="20" fill="url(#glow)"/>
+  <line x1="80" y1="239" x2="880" y2="239" stroke="url(#goldLine)" stroke-width="1.5"/>
+
+  <!-- Emblem Crest -->
+  <g transform="translate(88, 60)">
+    <rect x="2" y="2" width="116" height="116" rx="26" fill="url(#crestBg)" stroke="#C9A646" stroke-width="2.5"/>
+    <rect x="9" y="9" width="102" height="102" rx="20" stroke="#C9A646" stroke-opacity="0.28" stroke-width="1"/>
+    <path d="M60 26L34 90" stroke="#F9F4ED" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M60 26L86 90" stroke="#C9A646" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M44 71H76" stroke="#C9A646" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="244" y="98" fill="#F9F4ED" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif" font-size="44" font-weight="700" letter-spacing="8">AURA PAPER</text>
+  <text x="246" y="132" fill="#C9A646" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="4.5">ULTRA-LIGHTWEIGHT WALLPAPER ENGINE</text>
+  <text x="246" y="168" fill="#8E8E93" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="400">Motion &amp; Stillness for Windows, Linux, and macOS — built in pure Rust (~1.13 MB).</text>
+</svg>

@@ -78,10 +78,38 @@ jobs:
     needs: [build-windows, build-linux-x64, build-linux-arm64, build-macos-arm64]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
+      - name: Generate release notes
+        run: |
+          cat << 'EOF' > release-body.md
+          ## Aura Paper ${{ github.ref_name }}
+
+          **Aura Paper** is an ultra-lightweight, native **live & static wallpaper engine** built in pure Rust (`~1.13 MB` standalone binary on Windows) for **x86_64** and **ARM64** devices.
+
+          ### Highlights
+          - **Static & Live Wallpapers**: Native `IDesktopWallpaper` (`0%` GPU) for `PNG`, `JPG`, `WebP`, `BMP`, and hardware-accelerated Direct3D 11 + Media Foundation (`MP4`, `WebM`, `MKV`, `MOV`, `WMV`, `AVI`) on Windows (including Windows 11 24H2+ `Progman` raised desktop).
+          - **Feather-Light Footprint**: Destroys the WebView UI when closed to the tray, trims working-set memory, and stops all frame/watcher timers when idle or in static mode.
+          - **Smart Auto-Pause & Eco Mode**: Pauses video automatically on fullscreen apps/games, battery/Energy Saver, or session lock, with an optional 30 FPS Eco cap.
+          - **Obsidian & Ivory Studio UI**: Clean drag-and-drop library, JPEG thumbnail cache, multi-monitor fit modes (`Fill`, `Fit`, `Stretch`), and volume/mute controls.
+
+          ### Downloads
+          | Platform | Architecture | Binary |
+          | :--- | :--- | :--- |
+          | **Windows 10 / 11 (24H2+)** | `x86_64` | `aurapaper-windows-x86_64.exe` |
+          | **Windows 11 on ARM** | `ARM64` | `aurapaper-windows-arm64.exe` |
+          | **Linux (X11 & Wayland)** | `x86_64` | `aurapaper-linux-x86_64.tar.gz` |
+          | **Linux (X11 & Wayland)** | `ARM64` | `aurapaper-linux-arm64.tar.gz` |
+          | **macOS** | `ARM64` (Apple Silicon) | `aurapaper-macos-arm64.tar.gz` |
+
+          > **Linux live video tip:** Install `mpv` (X11) or `mpvpaper` (Wayland) for hardware-accelerated video wallpapers, and `ffmpegthumbnailer` for video thumbnails.
+          EOF
       - uses: softprops/action-gh-release@v2
         with:
+          name: Aura Paper ${{ github.ref_name }}
+          body_path: release-body.md
+          generate_release_notes: true
           files: artifacts/*
