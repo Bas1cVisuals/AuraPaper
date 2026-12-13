@@ -23,17 +23,22 @@
 
 ---
 
-## Download
+## Download & Install
 
-Grab the prebuilt native binary for your device from the [**v0.1.0 Releases page**](https://github.com/Bas1cVisuals/AuraPaper/releases/tag/v0.1.0):
+For everyday users (no coding or build tools required), download the installer for your device from the [**v0.1.0 Releases page**](https://github.com/Bas1cVisuals/AuraPaper/releases/tag/v0.1.0):
 
-| Platform | Architecture | File |
-| :--- | :--- | :--- |
-| **Windows 10 / 11 (24H2+)** | `x86_64` | [`aurapaper-windows-x86_64.exe`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-windows-x86_64.exe) |
-| **Windows 11 on ARM** | `ARM64` *(Snapdragon X / Copilot+ PC)* | [`aurapaper-windows-arm64.exe`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-windows-arm64.exe) |
-| **Linux (X11 & Wayland)** | `x86_64` | [`aurapaper-linux-x86_64.tar.gz`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-linux-x86_64.tar.gz) |
-| **Linux (X11 & Wayland)** | `ARM64` *(Raspberry Pi, Asahi, etc.)* | [`aurapaper-linux-arm64.tar.gz`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-linux-arm64.tar.gz) |
-| **macOS** | `ARM64` *(Apple Silicon)* | [`aurapaper-macos-arm64.tar.gz`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-macos-arm64.tar.gz) |
+| Platform | Architecture | Recommended Installer | Portable Binary |
+| :--- | :--- | :--- | :--- |
+| **Windows 10 / 11 (24H2+)** | `x86_64` *(Most PCs)* | [**`AuraPaper-Setup-x86_64.exe`**](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/AuraPaper-Setup-x86_64.exe) | [`aurapaper-windows-x86_64.exe`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-windows-x86_64.exe) |
+| **Windows 11 on ARM** | `ARM64` *(Snapdragon X)* | [**`AuraPaper-Setup-arm64.exe`**](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/AuraPaper-Setup-arm64.exe) | [`aurapaper-windows-arm64.exe`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-windows-arm64.exe) |
+| **Ubuntu / Debian** | `x86_64` | [**`aurapaper_0.1.0_amd64.deb`**](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper_0.1.0_amd64.deb) | [`aurapaper-linux-x86_64.tar.gz`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-linux-x86_64.tar.gz) |
+| **Linux ARM64 / Raspberry Pi** | `ARM64` | [**`aurapaper_0.1.0_arm64.deb`**](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper_0.1.0_arm64.deb) | [`aurapaper-linux-arm64.tar.gz`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-linux-arm64.tar.gz) |
+| **macOS** | `ARM64` *(Apple Silicon)* | [**`AuraPaper-macOS-arm64.dmg`**](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/AuraPaper-macOS-arm64.dmg) | [`aurapaper-macos-arm64.tar.gz`](https://github.com/Bas1cVisuals/AuraPaper/releases/download/v0.1.0/aurapaper-macos-arm64.tar.gz) |
+
+### Quick Install Steps
+- **Windows**: Download `AuraPaper-Setup-x86_64.exe` (or `arm64.exe` on Snapdragon laptops) and double-click to install. *(If Windows SmartScreen shows "Windows protected your PC" for a new unsigned app, click **More info → Run anyway**.)*
+- **Ubuntu / Debian / Raspberry Pi OS**: Download the `.deb` file and double-click it, or run `sudo apt install ./aurapaper_0.1.0_amd64.deb`.
+- **macOS (Apple Silicon)**: Open `AuraPaper-macOS-arm64.dmg` and drag **Aura Paper** into **Applications**.
 
 ---
 

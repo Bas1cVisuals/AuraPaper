@@ -18,15 +18,28 @@ jobs:
           targets: aarch64-pc-windows-msvc
       - run: cargo build --release --target x86_64-pc-windows-msvc
       - run: cargo build --release --target aarch64-pc-windows-msvc
-      - name: Package Windows binaries
+      - name: Build Windows Setup installers (Inno Setup)
         shell: pwsh
         run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          $repoRoot = (Get-Location).Path
           Copy-Item target\x86_64-pc-windows-msvc\release\aurapaper.exe aurapaper-windows-x86_64.exe
           Copy-Item target\aarch64-pc-windows-msvc\release\aurapaper.exe aurapaper-windows-arm64.exe
+          & $iscc "/DAppVersion=$ver" "/DArchName=x86_64" "/DSourceExe=$repoRoot\aurapaper-windows-x86_64.exe" "/DOutputName=AuraPaper-Setup-x86_64" ".github\installer\aurapaper.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $iscc "/DAppVersion=$ver" "/DArchName=arm64" "/DSourceExe=$repoRoot\aurapaper-windows-arm64.exe" "/DOutputName=AuraPaper-Setup-arm64" ".github\installer\aurapaper.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Move-Item ".github\installer\AuraPaper-Setup-*.exe" .
       - uses: actions/upload-artifact@v4
         with:
           name: windows-binaries
           path: |
+            AuraPaper-Setup-x86_64.exe
+            AuraPaper-Setup-arm64.exe
             aurapaper-windows-x86_64.exe
             aurapaper-windows-arm64.exe
 
@@ -40,11 +53,43 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev
       - run: cargo build --release
-      - run: tar -czf aurapaper-linux-x86_64.tar.gz -C target/release aurapaper
+      - name: Package tar.gz and .deb
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          tar -czf aurapaper-linux-x86_64.tar.gz -C target/release aurapaper
+          PKG="deb-pkg"
+          mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/scalable/apps"
+          cp target/release/aurapaper "$PKG/usr/bin/aurapaper"
+          chmod 755 "$PKG/usr/bin/aurapaper"
+          cp .github/assets/aurapaper.svg "$PKG/usr/share/icons/hicolor/scalable/apps/aurapaper.svg"
+          cat << EOF > "$PKG/usr/share/applications/aurapaper.desktop"
+          [Desktop Entry]
+          Type=Application
+          Name=Aura Paper
+          Comment=Ultra-lightweight live & static wallpaper engine
+          Exec=aurapaper
+          Icon=aurapaper
+          Categories=Utility;Graphics;
+          Terminal=false
+          EOF
+          cat << EOF > "$PKG/DEBIAN/control"
+          Package: aurapaper
+          Version: ${VER}
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+          Recommends: mpv, ffmpegthumbnailer
+          Maintainer: Aura Paper <https://github.com/Bas1cVisuals/AuraPaper>
+          Description: Ultra-lightweight live and static wallpaper engine
+          EOF
+          dpkg-deb --build "$PKG" "aurapaper_${VER}_amd64.deb"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64-binary
-          path: aurapaper-linux-x86_64.tar.gz
+          path: |
+            aurapaper-linux-x86_64.tar.gz
+            aurapaper_*_amd64.deb
 
   build-linux-arm64:
     runs-on: ubuntu-24.04-arm
@@ -56,11 +101,43 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev
       - run: cargo build --release
-      - run: tar -czf aurapaper-linux-arm64.tar.gz -C target/release aurapaper
+      - name: Package tar.gz and .deb
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          tar -czf aurapaper-linux-arm64.tar.gz -C target/release aurapaper
+          PKG="deb-pkg"
+          mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/scalable/apps"
+          cp target/release/aurapaper "$PKG/usr/bin/aurapaper"
+          chmod 755 "$PKG/usr/bin/aurapaper"
+          cp .github/assets/aurapaper.svg "$PKG/usr/share/icons/hicolor/scalable/apps/aurapaper.svg"
+          cat << EOF > "$PKG/usr/share/applications/aurapaper.desktop"
+          [Desktop Entry]
+          Type=Application
+          Name=Aura Paper
+          Comment=Ultra-lightweight live & static wallpaper engine
+          Exec=aurapaper
+          Icon=aurapaper
+          Categories=Utility;Graphics;
+          Terminal=false
+          EOF
+          cat << EOF > "$PKG/DEBIAN/control"
+          Package: aurapaper
+          Version: ${VER}
+          Section: utils
+          Priority: optional
+          Architecture: arm64
+          Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+          Recommends: mpv, ffmpegthumbnailer
+          Maintainer: Aura Paper <https://github.com/Bas1cVisuals/AuraPaper>
+          Description: Ultra-lightweight live and static wallpaper engine
+          EOF
+          dpkg-deb --build "$PKG" "aurapaper_${VER}_arm64.deb"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-arm64-binary
-          path: aurapaper-linux-arm64.tar.gz
+          path: |
+            aurapaper-linux-arm64.tar.gz
+            aurapaper_*_arm64.deb
 
   build-macos-arm64:
     runs-on: macos-latest
@@ -68,11 +145,46 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release
-      - run: tar -czf aurapaper-macos-arm64.tar.gz -C target/release aurapaper
+      - name: Package .app inside .dmg and tar.gz
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          tar -czf aurapaper-macos-arm64.tar.gz -C target/release aurapaper
+          APP="dmg-root/Aura Paper.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp target/release/aurapaper "$APP/Contents/MacOS/aurapaper"
+          chmod +x "$APP/Contents/MacOS/aurapaper"
+          cat << EOF > "$APP/Contents/Info.plist"
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key>
+            <string>Aura Paper</string>
+            <key>CFBundleDisplayName</key>
+            <string>Aura Paper</string>
+            <key>CFBundleIdentifier</key>
+            <string>com.aurapaper.app</string>
+            <key>CFBundleVersion</key>
+            <string>${VER}</string>
+            <key>CFBundleShortVersionString</key>
+            <string>${VER}</string>
+            <key>CFBundleExecutable</key>
+            <string>aurapaper</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>NSHighResolutionCapable</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+          ln -s /Applications dmg-root/Applications
+          hdiutil create -volname "Aura Paper" -srcfolder dmg-root -ov -format UDZO "AuraPaper-macOS-arm64.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-arm64-binary
-          path: aurapaper-macos-arm64.tar.gz
+          path: |
+            AuraPaper-macOS-arm64.dmg
+            aurapaper-macos-arm64.tar.gz
 
   publish:
     needs: [build-windows, build-linux-x64, build-linux-arm64, build-macos-arm64]
@@ -85,27 +197,30 @@ jobs:
           merge-multiple: true
       - name: Generate release notes
         run: |
-          cat << 'EOF' > release-body.md
-          ## Aura Paper ${{ github.ref_name }}
+          VER="${GITHUB_REF_NAME#v}"
+          cat << EOF > release-body.md
+          ## Aura Paper ${GITHUB_REF_NAME}
 
-          **Aura Paper** is an ultra-lightweight, native **live & static wallpaper engine** built in pure Rust (`~1.13 MB` standalone binary on Windows) for **x86_64** and **ARM64** devices.
+          **Aura Paper** is an ultra-lightweight, native **live & static wallpaper engine** built in pure Rust (\`~1.13 MB\` standalone binary on Windows) for **x86_64** and **ARM64** devices.
+
+          ### Easy Installers (Recommended)
+          | Platform | Architecture | Installer |
+          | :--- | :--- | :--- |
+          | **Windows 10 / 11** | \`x86_64\` (Most PCs) | \`AuraPaper-Setup-x86_64.exe\` |
+          | **Windows 11 on ARM** | \`ARM64\` (Snapdragon X) | \`AuraPaper-Setup-arm64.exe\` |
+          | **Ubuntu / Debian / Raspberry Pi OS** | \`x86_64\` | \`aurapaper_${VER}_amd64.deb\` |
+          | **Ubuntu / Debian / Raspberry Pi OS** | \`ARM64\` | \`aurapaper_${VER}_arm64.deb\` |
+          | **macOS** | \`ARM64\` (Apple Silicon) | \`AuraPaper-macOS-arm64.dmg\` |
+
+          *(Portable standalone binaries are also attached below.)*
 
           ### Highlights
-          - **Static & Live Wallpapers**: Native `IDesktopWallpaper` (`0%` GPU) for `PNG`, `JPG`, `WebP`, `BMP`, and hardware-accelerated Direct3D 11 + Media Foundation (`MP4`, `WebM`, `MKV`, `MOV`, `WMV`, `AVI`) on Windows (including Windows 11 24H2+ `Progman` raised desktop).
-          - **Feather-Light Footprint**: Destroys the WebView UI when closed to the tray, trims working-set memory, and stops all frame/watcher timers when idle or in static mode.
-          - **Smart Auto-Pause & Eco Mode**: Pauses video automatically on fullscreen apps/games, battery/Energy Saver, or session lock, with an optional 30 FPS Eco cap.
-          - **Obsidian & Ivory Studio UI**: Clean drag-and-drop library, JPEG thumbnail cache, multi-monitor fit modes (`Fill`, `Fit`, `Stretch`), and volume/mute controls.
+          - **Static & Live Wallpapers**: Native \`IDesktopWallpaper\` (\`0%\` GPU) for \`PNG\`, \`JPG\`, \`WebP\`, \`BMP\`, and hardware-accelerated Direct3D 11 + DXGI + Media Foundation (\`MP4\`, \`WebM\`, \`MKV\`, \`MOV\`, \`WMV\`, \`AVI\`, \`M4V\`) on Windows — including **Windows 11 24H2+ \`Progman\`** raised-desktop composition.
+          - **Feather-Light Footprint**: Destroys the WebView UI when closed to the system tray, trims working-set memory, and stops all frame/watcher timers completely when paused or in static mode.
+          - **Smart Auto-Pause & Eco Mode**: Pauses live video automatically when a fullscreen app or game is active, when on battery / Energy Saver, or when the session is locked (\`Win+L\`), with an optional **30 FPS Eco cap**.
+          - **Obsidian & Ivory Studio UI**: Minimal editorial interface with drag-and-drop import, cached JPEG thumbnails, multi-monitor fit modes (\`Fill\`, \`Fit\`, \`Stretch\`), and volume/mute controls.
 
-          ### Downloads
-          | Platform | Architecture | Binary |
-          | :--- | :--- | :--- |
-          | **Windows 10 / 11 (24H2+)** | `x86_64` | `aurapaper-windows-x86_64.exe` |
-          | **Windows 11 on ARM** | `ARM64` | `aurapaper-windows-arm64.exe` |
-          | **Linux (X11 & Wayland)** | `x86_64` | `aurapaper-linux-x86_64.tar.gz` |
-          | **Linux (X11 & Wayland)** | `ARM64` | `aurapaper-linux-arm64.tar.gz` |
-          | **macOS** | `ARM64` (Apple Silicon) | `aurapaper-macos-arm64.tar.gz` |
-
-          > **Linux live video tip:** Install `mpv` (X11) or `mpvpaper` (Wayland) for hardware-accelerated video wallpapers, and `ffmpegthumbnailer` for video thumbnails.
+          > **Linux live video tip:** Install \`mpv\` (X11) or \`mpvpaper\` (Wayland) for hardware-accelerated video wallpapers, and \`ffmpegthumbnailer\` for video thumbnails. macOS currently supports static wallpapers natively.
           EOF
       - uses: softprops/action-gh-release@v2
         with:
